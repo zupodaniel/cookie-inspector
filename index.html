@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>What Are My Cookies?</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    /* ── reset e variáveis globais ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:       #1a3a5c;
+      --navy-dark:  #122840;
+      --navy-mid:   #1e4470;
+      --navy-light: #2a5a8c;
+      --accent:     #2196c4;
+      --accent-2:   #17a589;
+      --text-main:  #e8f2fa;
+      --text-muted: #7fb3d3;
+      --text-dim:   #4a7fa0;
+      --border:     #2a4f72;
+      --red:        #e74c3c;
+      --green:      #1abc9c;
+      --yellow:     #f39c12;
+      --page-bg:    #f0f3f5;
+    }
+
+    body {
+      font-family: 'Source Sans 3', sans-serif;
+      background: var(--page-bg);
+      color: #333;
+      min-height: 100vh;
+    }
+
+    /* ── navbar ── */
+    .navbar {
+      background: #fff;
+      border-bottom: 1px solid #dde3e8;
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+    .navbar .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+    .brand-icon {
+      width: 42px; height: 42px;
+      background: var(--navy);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .brand-icon svg { width: 24px; height: 24px; fill: #fff; }
+    .brand-name { font-size: 20px; font-weight: 700; color: var(--navy); line-height: 1.1; }
+    .brand-name span { color: var(--accent); }
+    .nav-links { display: flex; gap: 2rem; }
+    .nav-links a {
+      font-size: 13px; font-weight: 600; letter-spacing: 0.06em;
+      text-transform: uppercase; color: #555; text-decoration: none;
+    }
+    .nav-links a:hover { color: var(--accent); }
+
+    /* ── sub-nav ── */
+    .subnav {
+      background: #fff;
+      border-bottom: 1px solid #dde3e8;
+      display: flex;
+      justify-content: center;
+    }
+    .subnav a {
+      padding: 14px 28px;
+      font-size: 13px; font-weight: 600; letter-spacing: 0.06em;
+      text-transform: uppercase; color: #555; text-decoration: none;
+      border-bottom: 3px solid transparent;
+    }
+    .subnav a.active, .subnav a:hover { color: var(--navy); border-bottom-color: var(--accent); }
+
+    /* ── hero banner ── */
+    .hero {
+      background: var(--navy);
+      padding: 2.5rem 2rem;
+    }
+    .hero-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 2rem;
+      align-items: start;
+    }
+
+    /* painel esquerdo */
+    .info-panel { flex: 1; }
+    .info-label {
+      font-size: 13px; color: var(--text-muted);
+      letter-spacing: 0.06em; text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+    .cookie-row {
+      background: var(--navy-mid);
+      border-radius: 6px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .cookie-row .cr-label {
+      font-size: 15px; font-weight: 600; color: var(--text-muted);
+      min-width: 120px;
+    }
+    .cookie-row .cr-value {
+      font-size: 18px; font-weight: 700; color: #fff;
+    }
+    .help-badge {
+      width: 18px; height: 18px; border-radius: 50%;
+      background: var(--accent); color: #fff;
+      font-size: 11px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: default; flex-shrink: 0;
+    }
+
+    /* painel de detalhes */
+    .detail-panel {
+      background: var(--navy-mid);
+      border-radius: 6px;
+      padding: 16px 20px;
+      min-width: 260px;
+    }
+    .detail-panel .dp-label {
+      font-size: 13px; color: var(--text-muted);
+      letter-spacing: 0.05em; text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .dp-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+    .dp-row:last-child { border-bottom: none; }
+    .dp-row .dp-key { color: var(--text-muted); }
+    .dp-row .dp-val { color: #fff; font-weight: 600; text-align: right; }
+
+    /* ── tabela principal ── */
+    .main { max-width: 1100px; margin: 2.5rem auto; padding: 0 2rem; }
+
+    .section-title {
+      font-size: 18px; font-weight: 700; color: var(--navy);
+      margin-bottom: 1rem;
+    }
+
+    .table-card {
+      background: #fff;
+      border-radius: 8px;
+      border: 1px solid #dde3e8;
+      overflow: hidden;
+      margin-bottom: 2rem;
+    }
+    .table-card table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .table-card thead tr { background: var(--navy); }
+    .table-card th {
+      padding: 12px 16px;
+      color: var(--text-muted);
+      font-size: 12px; font-weight: 600;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      text-align: left;
+    }
+    .table-card td {
+      padding: 11px 16px;
+      color: #333;
+      border-bottom: 1px solid #edf0f3;
+      vertical-align: middle;
+      word-break: break-all;
+    }
+    .table-card tr:last-child td { border-bottom: none; }
+    .table-card tr:hover td { background: #f5f8fb; }
+    .td-name { font-weight: 600; color: var(--navy); }
+    .td-value {
+      font-family: 'Source Code Pro', monospace;
+      font-size: 12px; color: #555;
+      max-width: 280px;
+    }
+
+    /* badges */
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: 11px; font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .badge-yes { background: #d4efea; color: #0e7a63; }
+    .badge-no  { background: #fdecea; color: #b03025; }
+    .badge-na  { background: #edf0f3; color: #7a8a99; }
+    .badge-session { background: #fef6e4; color: #996008; }
+
+    /* aviso */
+    .notice {
+      background: #fff8e6;
+      border: 1px solid #f5d87a;
+      border-left: 4px solid var(--yellow);
+      border-radius: 6px;
+      padding: 14px 18px;
+      font-size: 13px; color: #7a5c00;
+      margin-bottom: 2rem;
+      line-height: 1.6;
+    }
+    .notice strong { font-weight: 700; }
+
+    /* estado vazio */
+    .empty-state {
+      text-align: center;
+      padding: 3rem 2rem;
+      color: #7a8a99;
+    }
+    .empty-state .es-icon {
+      font-size: 48px; margin-bottom: 1rem;
+    }
+    .empty-state p { font-size: 14px; line-height: 1.6; }
+
+    /* footer */
+    footer {
+      background: var(--navy-dark);
+      color: var(--text-dim);
+      text-align: center;
+      font-size: 12px;
+      padding: 1.5rem;
+      margin-top: 3rem;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+
+    @media (max-width: 700px) {
+      .hero-inner { grid-template-columns: 1fr; }
+      .detail-panel { min-width: unset; }
+      .nav-links, .subnav { display: none; }
+      .table-card td, .table-card th { padding: 10px 10px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Navbar ── -->
+<nav class="navbar">
+  <a class="brand" href="#">
+    <div class="brand-icon">
+      <!-- ícone de cookie SVG -->
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M21.95 10.99a9.93 9.93 0 0 1-1.2-.4 2 2 0 0 1-1.13-2.17 4 4 0 0 0-5.05-5.05 2 2 0 0 1-2.17-1.13 9.93 9.93 0 0 0-.4-1.2A10 10 0 1 0 21.95 10.99ZM11 17a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm1-5a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm4 3a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/>
+      </svg>
+    </div>
+    <div class="brand-name">What Are My<br><span>Cookies</span>?</div>
+  </a>
+  <div class="nav-links">
+    <a href="#">About Cookies</a>
+    <a href="#">Privacy</a>
+    <a href="#">Help</a>
+  </div>
+</nav>
+
+<!-- ── Sub-nav ── -->
+<div class="subnav">
+  <a href="#" class="active">My Cookies</a>
+  <a href="#">What Is a Cookie?</a>
+  <a href="#">Clear Cookies</a>
+</div>
+
+<!-- ── Hero ── -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="info-panel">
+      <div class="info-label">Cookies detected on this page:</div>
+
+      <div class="cookie-row">
+        <span class="help-badge" title="Cookies visíveis via JavaScript (não-HttpOnly)">?</span>
+        <span class="cr-label">JS-Accessible:</span>
+        <span class="cr-value" id="hero-accessible">—</span>
+      </div>
+      <div class="cookie-row">
+        <span class="help-badge" title="Cookies HttpOnly não são visíveis ao JavaScript por segurança">?</span>
+        <span class="cr-label">HttpOnly:</span>
+        <span class="cr-value" id="hero-httponly">Not visible</span>
+      </div>
+    </div>
+
+    <div class="detail-panel">
+      <div class="dp-label">Summary</div>
+      <div class="dp-row">
+        <span class="dp-key">Origin</span>
+        <span class="dp-val" id="dp-origin">—</span>
+      </div>
+      <div class="dp-row">
+        <span class="dp-key">Total (JS)</span>
+        <span class="dp-val" id="dp-total">—</span>
+      </div>
+      <div class="dp-row">
+        <span class="dp-key">Session cookies</span>
+        <span class="dp-val" id="dp-session">—</span>
+      </div>
+      <div class="dp-row">
+        <span class="dp-key">Protocol</span>
+        <span class="dp-val" id="dp-protocol">—</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Conteúdo principal ── -->
+<main class="main">
+
+  <div class="notice">
+    <strong>Note:</strong> This page can only display cookies accessible via JavaScript
+    (<code>document.cookie</code>). Cookies flagged as <strong>HttpOnly</strong> are intentionally
+    hidden from JavaScript for security reasons — they are only visible in your browser's
+    DevTools (<kbd>F12</kbd> → Application → Cookies).
+  </div>
+
+  <div class="section-title">Cookie details</div>
+
+  <div class="table-card">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:22%">Name</th>
+          <th style="width:35%">Value</th>
+          <th style="width:13%">Type</th>
+          <th style="width:15%">Secure</th>
+          <th style="width:15%">HttpOnly</th>
+        </tr>
+      </thead>
+      <tbody id="cookie-tbody"></tbody>
+    </table>
+  </div>
+
+</main>
+
+<footer>
+  <p>This page reads only cookies accessible to JavaScript on the current origin. &nbsp;|&nbsp;
+     Learn more about <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Cookies" target="_blank">HTTP Cookies on MDN</a>
+  </p>
+</footer>
+
+<script>
+  // ── leitura e exibição dos cookies da origem atual ──
+  (function () {
+    const raw = document.cookie;
+    const pairs = raw ? raw.split(';').map(c => c.trim()).filter(Boolean) : [];
+
+    // preenche o hero
+    document.getElementById('hero-accessible').textContent = pairs.length;
+    document.getElementById('dp-origin').textContent = location.hostname || 'localhost';
+    document.getElementById('dp-total').textContent = pairs.length;
+    document.getElementById('dp-session').textContent = '—';
+    document.getElementById('dp-protocol').textContent = location.protocol.replace(':', '').toUpperCase();
+
+    const tbody = document.getElementById('cookie-tbody');
+
+    if (pairs.length === 0) {
+      // estado vazio quando não há cookies JS-acessíveis
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="5">
+            <div class="empty-state">
+              <div class="es-icon">🍪</div>
+              <p>No JavaScript-accessible cookies were found for this origin.<br>
+              There may still be <strong>HttpOnly</strong> cookies set by the server — check DevTools to confirm.</p>
+            </div>
+          </td>
+        </tr>`;
+      return;
+    }
+
+    // renderiza cada cookie encontrado
+    pairs.forEach(function (pair) {
+      const eqIdx = pair.indexOf('=');
+      const name  = eqIdx > -1 ? pair.substring(0, eqIdx).trim() : pair;
+      const value = eqIdx > -1 ? pair.substring(eqIdx + 1) : '';
+
+      const tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td class="td-name">' + esc(name) + '</td>' +
+        '<td class="td-value">' + (value ? esc(truncate(value, 80)) : '<span style="color:#aaa">—</span>') + '</td>' +
+        '<td><span class="badge badge-na">Unknown</span></td>' +
+        '<td><span class="badge badge-na">N/A</span></td>' +
+        '<td><span class="badge badge-no">No (JS visible)</span></td>';
+      tbody.appendChild(tr);
+    });
+
+    // escapa HTML para evitar XSS ao exibir valores de cookies
+    function esc(s) {
+      return String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // trunca valores longos para exibição na tabela
+    function truncate(s, max) {
+      return s.length > max ? s.substring(0, max) + '…' : s;
+    }
+  })();
+</script>
+</body>
+</html>
